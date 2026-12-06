@@ -13,9 +13,11 @@ import urllib.request
 from datetime import date, datetime, timezone
 from html import escape
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 LOGIN = "yx-yan"
 ROOT = Path(__file__).resolve().parent.parent
+PROFILE_TIMEZONE = ZoneInfo("Asia/Singapore")
 WIDTH = 60  # characters in the right-hand column
 
 FONT_SIZE = 15
@@ -127,7 +129,7 @@ def card_lines(stats: dict) -> list:
         [("yuxuan", "key"), ("@", "value"), ("yan", "key"), (" ", "value")]
         + [("─" * (WIDTH - 11), "rule")],
         entry("Seeking", "AI Engineer roles · Singapore"),
-        entry("Uptime", uptime(stats["created"], date.today())),
+        entry("Uptime", uptime(stats["created"], datetime.now(PROFILE_TIMEZONE).date())),
         [],
         entry("Focus", "LLM agents, tool calling, evals"),
         entry("Stack", "Python, PyTorch, DeepSeek API"),
@@ -191,6 +193,20 @@ def main() -> None:
     lines = card_lines(fetch_stats())
     for name, theme in THEMES.items():
         (ROOT / f"{name}_mode.svg").write_text(render(theme, art, lines))
+    update_readme(datetime.now(PROFILE_TIMEZONE))
+
+
+def update_readme(updated: datetime) -> None:
+    path = ROOT / "README.md"
+    readme = path.read_text()
+    start, end = "<!-- DAILY-UPDATE:START -->", "<!-- DAILY-UPDATE:END -->"
+    before, remainder = readme.split(start, 1)
+    _, after = remainder.split(end, 1)
+    status = (
+        f"Last updated: **{updated:%Y-%m-%d %H:%M} SGT (UTC+8)** · Updated daily with GitHub Actions.\n\n"
+        "[Update status](https://github.com/yx-yan/yx-yan/actions/workflows/update.yml)"
+    )
+    path.write_text(f"{before}{start}\n{status}\n{end}{after}")
 
 
 if __name__ == "__main__":

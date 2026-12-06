@@ -2,15 +2,21 @@ name: Update profile card
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    # Daily at 08:17 Singapore time (UTC+8).
+    - cron: "17 0 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-profile
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +31,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dark_mode.svg light_mode.svg
+          git add README.md dark_mode.svg light_mode.svg
           git diff --cached --quiet || git commit -m "chore: update stats"
           git push
