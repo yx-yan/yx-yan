@@ -134,7 +134,7 @@ def card_lines(stats: dict) -> list:
         header("Building"),
         entry("Now", "Coralfish · multi-agent workspace"),
         entry("Agents", "Solfish, Shoal"),
-        entry("Mac tools", "Archerfish, Earfish, Lanternfish"),
+        entry("FDE", "Trawl · job platform built like a client delivery"),
         entry("Shipped", "10 projects · yuxuanyan.com/projects"),
         [],
         header("Contact"),
